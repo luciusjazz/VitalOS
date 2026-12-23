@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { toZonedTime } from "date-fns-tz";
+import { DEFAULT_FREE_MODEL, DEFAULT_PAID_MODEL, resolveModelId } from "@/lib/ai/model-ids";
 
 export async function analyzeFood(formData: FormData) {
     const user = await currentUser();
@@ -26,22 +27,18 @@ export async function analyzeFood(formData: FormData) {
 
     // Vision Capable Models
     const VISION_MODELS = [
-        "google/gemini-2.0-flash-001",
-        "anthropic/claude-sonnet-5.6",
-        "qwen/qwen3-vl-235b-a22b-thinking",
-        "thudm/glm-4v-9b" // Vision capable GLM
+        DEFAULT_FREE_MODEL,
+        DEFAULT_PAID_MODEL,
+        "qwen/qwen3.7-plus",
+        "z-ai/glm-5.3-flash"
     ];
 
-    let model = dbUser?.aiModel || "google/gemini-2.0-flash-001";
-
-    // Handle legacy values
-    if (model === "free") model = "google/gemini-2.0-flash-001";
-    if (model === "paid" || model === "anthropic/claude-3.5-sonnet") model = "anthropic/claude-sonnet-5.6"; // Fix legacy/stored ID
+    let model = resolveModelId(dbUser.aiModel);
 
     // Fallback if user selected a text-only model (like Llama)
     if (!VISION_MODELS.includes(model)) {
-        console.log(`Model ${model} is not vision-capable. Falling back to Gemini Flash.`);
-        model = "google/gemini-2.0-flash-001";
+        console.log(`Model ${model} is not vision-capable. Falling back to ${DEFAULT_FREE_MODEL}.`);
+        model = DEFAULT_FREE_MODEL;
     }
 
     let messages: any[] = [];

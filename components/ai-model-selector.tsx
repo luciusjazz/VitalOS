@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { updateAIModel } from "@/lib/actions/settings";
+import { DEFAULT_FREE_MODEL, DEFAULT_PAID_MODEL, resolveModelId } from "@/lib/ai/model-ids";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
@@ -11,8 +12,8 @@ import { cn } from "@/lib/utils";
 
 const MODELS = [
     {
-        id: "google/gemini-2.0-flash-001",
-        name: "Gemini 2.0 Flash",
+        id: DEFAULT_FREE_MODEL,
+        name: "Gemini 3.5 Flash-Lite",
         provider: "Google",
         type: "free",
         description: "Multimodal. O mais rápido e gratuito.",
@@ -28,11 +29,11 @@ const MODELS = [
     },
 
     {
-        id: "qwen/qwen3-vl-235b-a22b-thinking",
-        name: "Qwen 3 VL Thinking",
+        id: "qwen/qwen3.7-plus",
+        name: "Qwen 3.7 Plus",
         provider: "Alibaba",
         type: "free",
-        description: "Visão + Raciocínio (235B). Muito potente.",
+        description: "Visão + Raciocínio. Muito potente.",
         icon: Brain
     },
     {
@@ -44,8 +45,8 @@ const MODELS = [
         icon: Zap
     },
     {
-        id: "deepseek/deepseek-r1",
-        name: "DeepSeek R1",
+        id: "deepseek/deepseek-r1-0528",
+        name: "DeepSeek R1 (0528)",
         provider: "DeepSeek",
         type: "free",
         description: "Raciocínio avançado (CoT).",
@@ -60,9 +61,9 @@ const MODELS = [
         icon: Globe
     },
     {
-        id: "thudm/glm-4-9b-chat",
-        name: "GLM-4 9B",
-        provider: "Zhipu",
+        id: "z-ai/glm-5.3-flash",
+        name: "GLM-5.3 Flash",
+        provider: "Zhipu AI",
         type: "free",
         description: "Econômico e eficiente.",
         icon: MessageSquare
@@ -77,7 +78,7 @@ const MODELS = [
     },
 
     {
-        id: "anthropic/claude-sonnet-5.6",
+        id: DEFAULT_PAID_MODEL,
         name: "Claude Sonnet 5.6",
         provider: "Anthropic",
         type: "paid",
@@ -89,11 +90,8 @@ const MODELS = [
 export function AIModelSelector({ initialModel }: { initialModel: string }) {
     const [isPending, startTransition] = useTransition();
 
-    // Normalize initialModel
-    const currentModelId =
-        initialModel === "free" ? "google/gemini-2.0-flash-001" :
-            initialModel === "paid" || initialModel === "anthropic/claude-3.5-sonnet" ? "anthropic/claude-sonnet-5.6" :
-                initialModel;
+    // Normalize aliases and retired IDs
+    const currentModelId = resolveModelId(initialModel);
 
     const handleChange = (value: string) => {
         startTransition(async () => {

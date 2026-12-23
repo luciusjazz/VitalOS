@@ -6,6 +6,7 @@ import { currentUser } from "@clerk/nextjs/server";
 import { eq, and, desc } from "drizzle-orm";
 import { getBrazilTodayStr } from "@/lib/date-utils";
 import { getModel } from "@/lib/ai/models";
+import { resolveModelId } from "@/lib/ai/model-ids";
 import { generateText } from "ai";
 
 export async function getDailyInsight() {
@@ -92,9 +93,9 @@ export async function getDailyInsight() {
     }
 
     try {
-        const modelId = dbUser.aiModel || "free";
+        const modelId = resolveModelId(dbUser.aiModel);
         const model = getModel(modelId);
-        const isClaude = modelId === "paid" || modelId.startsWith("anthropic/");
+        const isClaude = modelId.startsWith("anthropic/");
         const { text } = await generateText({
             model: model,
             prompt: prompt,

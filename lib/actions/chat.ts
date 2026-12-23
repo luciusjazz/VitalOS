@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { users, dailyMetrics, meals, kitchenItems, exercises } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { addKitchenItem } from "@/lib/actions/kitchen";
+import { resolveModelId } from "@/lib/ai/model-ids";
 
 // Define Tools
 const tools = [
@@ -100,11 +101,7 @@ export async function sendMessage(history: { role: string; content: string }[]) 
     const { getSystemPrompt } = await import("@/lib/ai/prompts");
     const systemPrompt = getSystemPrompt(context);
 
-    let model = dbUser?.aiModel || "google/gemini-2.0-flash-001";
-    if (model === "free") model = "google/gemini-2.0-flash-001";
-    if (model === "paid" || model === "anthropic/claude-3.5-sonnet") model = "anthropic/claude-sonnet-5.6"; // Fix legacy/stored ID
-    if (model === "glm-4") model = "thudm/glm-4-9b-chat";
-    if (model === "glm-5" || model === "thudm/glm-5") model = "z-ai/glm-5"; // Fix legacy/stored ID
+    const model = resolveModelId(dbUser.aiModel);
 
     const messages: any[] = [
         { role: "system", content: systemPrompt },
