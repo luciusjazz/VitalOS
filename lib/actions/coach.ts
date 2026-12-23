@@ -92,12 +92,14 @@ export async function getDailyInsight() {
     }
 
     try {
-        const model = getModel(dbUser.aiModel || "free");
+        const modelId = dbUser.aiModel || "free";
+        const model = getModel(modelId);
+        const isClaude = modelId === "paid" || modelId.startsWith("anthropic/");
         const { text } = await generateText({
             model: model,
             prompt: prompt,
             maxTokens: 150,
-            temperature: 0.7,
+            temperature: isClaude ? undefined : 0.7, // Claude Sonnet 5.6 rejects sampling parameters
         });
 
         // Save to DB

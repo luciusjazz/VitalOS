@@ -77,8 +77,8 @@ const MODELS = [
     },
 
     {
-        id: "anthropic/claude-3.5-sonnet",
-        name: "Claude 3.5 Sonnet",
+        id: "anthropic/claude-sonnet-5.6",
+        name: "Claude Sonnet 5.6",
         provider: "Anthropic",
         type: "paid",
         description: "Melhor texto e contexto.",
@@ -92,7 +92,7 @@ export function AIModelSelector({ initialModel }: { initialModel: string }) {
     // Normalize initialModel
     const currentModelId =
         initialModel === "free" ? "google/gemini-2.0-flash-001" :
-            initialModel === "paid" ? "openai/gpt-4o" :
+            initialModel === "paid" || initialModel === "anthropic/claude-3.5-sonnet" ? "anthropic/claude-sonnet-5.6" :
                 initialModel;
 
     const handleChange = (value: string) => {

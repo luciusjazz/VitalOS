@@ -11,7 +11,7 @@ export const getModel = (modelId: string) => {
     // However, user profile might still have "free" or "paid" as default strings if not updated.
 
     if (modelId === "free") return openrouter("google/gemini-2.0-flash-001");
-    if (modelId === "paid") return openrouter("anthropic/claude-3.5-sonnet");
+    if (modelId === "paid" || modelId === "anthropic/claude-3.5-sonnet") return openrouter("anthropic/claude-sonnet-5.6"); // Fix legacy/stored ID
     if (modelId === "glm-4") return openrouter("thudm/glm-4-9b-chat");
     if (modelId === "glm-5") return openrouter("z-ai/glm-5"); // Correct slug
 

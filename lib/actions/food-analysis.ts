@@ -27,7 +27,7 @@ export async function analyzeFood(formData: FormData) {
     // Vision Capable Models
     const VISION_MODELS = [
         "google/gemini-2.0-flash-001",
-        "anthropic/claude-3.5-sonnet",
+        "anthropic/claude-sonnet-5.6",
         "qwen/qwen3-vl-235b-a22b-thinking",
         "thudm/glm-4v-9b" // Vision capable GLM
     ];
@@ -36,7 +36,7 @@ export async function analyzeFood(formData: FormData) {
 
     // Handle legacy values
     if (model === "free") model = "google/gemini-2.0-flash-001";
-    if (model === "paid") model = "anthropic/claude-3.5-sonnet";
+    if (model === "paid" || model === "anthropic/claude-3.5-sonnet") model = "anthropic/claude-sonnet-5.6"; // Fix legacy/stored ID
 
     // Fallback if user selected a text-only model (like Llama)
     if (!VISION_MODELS.includes(model)) {
